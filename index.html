@@ -2036,7 +2036,13 @@ if(mine&&(!Array.isArray(mine.a)||mine.a.length!==NQ))mine=null;
 let db=null,uid=null,dbState='loading',rows=null,saved=null;
 const valid=d=>d&&Array.isArray(d.a)&&d.a.length===NQ&&d.a.every(v=>Number.isInteger(v)&&v>=0&&v<=2);
 const score=a=>a.reduce((s,v,i)=>s+(v===Q[i].ok?1:0),0);
+let agg=null;
 async function saveResult(a){
+  if(!HOSTED){
+    if(store.get('mdd-quiz-sent',false))return true;
+    try{const r=await fetch('/api/quiz',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({a:a.slice(),l:lang})});
+      if(!r.ok)return false;const j=await r.json();store.set('mdd-quiz-sent',true);if(j&&j.n){agg=j;dbState='on';renderStats()}return true}catch(e){return false}
+  }
   if(!db||!uid)return false;
   try{
     const ref=db.doc('quiz/'+uid);const snap=await ref.get();
@@ -2073,12 +2079,15 @@ function renderStats(){
   const own=mine&&valid(mine)?mine:null;
   // include own local result when the shared list does not hold it (offline view)
   if(dbState!=='on'&&own)data=[own];
+  const useAgg=!HOSTED&&dbState==='on'&&agg&&agg.n>0;
   let body='';
   if(dbState==='loading'&&!own)body=`<p class="lede">${esc(T.stLoad)}</p>`;
-  else if(!data.length)body=`<p class="stempty">${esc(T.stEmpty)}</p><p><a class="qzbtn" href="#quiz">${esc(T.stGo)}</a></p>`;
+  else if(!useAgg&&!data.length)body=`<p class="stempty">${esc(T.stEmpty)}</p><p><a class="qzbtn" href="#quiz">${esc(T.stGo)}</a></p>`;
   else{
-    const n=data.length,avg=data.reduce((s,d)=>s+score(d.a),0)/n,beat=data.filter(d=>score(d.a)>4).length/n;
-    const per=Q.map((q,i)=>{const c=[0,0,0];for(const d of data)c[d.a[i]]++;return {q,i,c,ok:c[q.ok]/n}}).sort((a,b)=>a.ok-b.ok);
+    let n,avg,beat,per;
+    if(useAgg){n=agg.n;avg=agg.sum/n;beat=agg.beat/n;per=Q.map((q,i)=>{const c=(agg.c&&agg.c[i])||[0,0,0];return {q,i,c,ok:c[q.ok]/n}}).sort((a,b)=>a.ok-b.ok)}
+    else{n=data.length;avg=data.reduce((s,d)=>s+score(d.a),0)/n;beat=data.filter(d=>score(d.a)>4).length/n;
+    per=Q.map((q,i)=>{const c=[0,0,0];for(const d of data)c[d.a[i]]++;return {q,i,c,ok:c[q.ok]/n}}).sort((a,b)=>a.ok-b.ok)}
     body=`<div class="stkpi"><div><b class="mebig">${nf.format(n)}</b><span>${esc(T.stN)}</span></div><div><b class="mebig">${dec(avg,1)}</b><span>${esc(T.stAvg)}</span></div><div><b class="mebig">${pc(Math.round(beat*100))}</b><span>${esc(T.stBeat)}</span></div></div><p class="qznote">${esc(T.stRandom)}</p><div class="stlist">`+
     per.map((p,r)=>{const opts=pick(p.q.o);return `<article class="stq"><p class="stqh">${r===0?`<span class="sttag">${esc(T.stWorst)}</span> `:''}${esc(pick(p.q.q))}</p><p class="stqs">${esc(T.stQ(pc(Math.round(p.ok*100))))}</p>${opts.map((o,j)=>{const v=p.c[j]/n*100;return `<div class="strow${j===p.q.ok?' ok':''}"><span>${esc(o)}${own&&own.a[p.i]===j?` <em>${esc(T.stYou)}</em>`:''}</span><i><u style="width:${v.toFixed(1)}%"></u></i><b>${pc(Math.round(v))}</b></div>`}).join('')}</article>`}).join('')+`</div>`;
   }
@@ -2087,7 +2096,11 @@ function renderStats(){
 renderStats();
 (async()=>{
   const cl=window.claude;
-  if(!cl||!cl.use){dbState='off';renderStats();return}
+  if(!cl||!cl.use){
+    try{const r=await fetch('/api/quiz',{cache:'no-store'});if(!r.ok)throw 0;agg=await r.json();dbState='on'}catch(e){dbState='off'}
+    renderStats();
+    if(dbState==='on'&&mine&&!store.get('mdd-quiz-sent',false))saveResult(mine.a);
+    return}
   const timer=setTimeout(()=>{if(dbState==='loading'){dbState='off';renderStats()}},10000);
   try{
     const [d,u]=await Promise.all([cl.use('db'),cl.use('user')]);
