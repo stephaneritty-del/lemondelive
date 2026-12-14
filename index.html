@@ -388,6 +388,12 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 @media(prefers-reduced-motion:reduce){.brand::before{animation:none}}
 </style>
 
+<script>
+!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagPayload isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+posthog.init('phc_yX7Q9rPy6MV7ZR274L4Vde3XwTWBYHEzvK3berM46Fug',{api_host:'https://eu.i.posthog.com',person_profiles:'identified_only',persistence:'memory',capture_pageview:false});
+window.mddTrack=function(e,p){try{p=p||{};p.lang=window.LANG;posthog.capture(e,p)}catch(x){}};
+(function(){var last=null;function pv(){var t=(location.hash||'#accueil').slice(1)||'accueil';if(t===last)return;last=t;try{posthog.capture('$pageview',{tab:t,lang:window.LANG})}catch(x){}}window.addEventListener('hashchange',pv);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',pv);else pv();})();
+</script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -1340,7 +1346,7 @@ if(sw){
   sw.setAttribute('aria-label',{fr:'Langue',en:'Language',de:'Sprache',it:'Lingua'}[lang]);
   const s=sw.querySelector('select');
   if(s){s.value=lang;s.setAttribute('aria-label',{fr:'Langue',en:'Language',de:'Sprache',it:'Lingua'}[lang]);
-    s.addEventListener('change',()=>{try{localStorage.setItem('mdd-lang',s.value)}catch(e){}
+    s.addEventListener('change',()=>{try{window.mddTrack&&mddTrack('language_changed',{from:lang,to:s.value})}catch(e){}try{localStorage.setItem('mdd-lang',s.value)}catch(e){}
       if(s.value!==lang)location.reload()});}
 }
 document.documentElement.classList.remove('i18n-wait');
@@ -2041,7 +2047,7 @@ async function saveResult(a){
 }
 if(qz){
   let cur=-1,ans=[];
-  const intro=()=>{cur=-1;ans=[];qz.innerHTML=`<section class="band"><div class="wrap qzwrap"><h2>${esc(T.qzH)}</h2><p class="lede">${esc(T.qzL)}</p><p><button type="button" class="qzbtn" id="qz-start">${esc(T.qzStart)}</button></p><p class="qznote">${HOSTED?esc(T.qzPriv):''}${mine&&HOSTED?' '+esc(T.qzFirst):''}</p></div></section>`;$('qz-start').onclick=()=>ask(0)};
+  const intro=()=>{cur=-1;ans=[];qz.innerHTML=`<section class="band"><div class="wrap qzwrap"><h2>${esc(T.qzH)}</h2><p class="lede">${esc(T.qzL)}</p><p><button type="button" class="qzbtn" id="qz-start">${esc(T.qzStart)}</button></p><p class="qznote">${HOSTED?esc(T.qzPriv):''}${mine&&HOSTED?' '+esc(T.qzFirst):''}</p></div></section>`;$('qz-start').onclick=()=>{try{window.mddTrack&&mddTrack('quiz_started',{})}catch(e){}ask(0)}};
   const ask=i=>{cur=i;const q=Q[i],opts=pick(q.o);
     qz.innerHTML=`<section class="band"><div class="wrap qzwrap"><p class="mlab">${esc(T.qzN(i+1,NQ))}</p><div class="qzprog" aria-hidden="true"><i style="width:${(i/NQ*100).toFixed(1)}%"></i></div><h2 class="qzq">${esc(pick(q.q))}</h2><div class="qzopts">${opts.map((o,j)=>`<button type="button" class="qzopt" data-j="${j}">${esc(o)}</button>`).join('')}</div><div id="qz-fb" aria-live="polite"></div></div></section>`;
     for(const b of qz.querySelectorAll('.qzopt'))b.onclick=()=>answer(+b.dataset.j);
@@ -2051,7 +2057,7 @@ if(qz){
     const lastQ=cur===NQ-1;
     $('qz-fb').innerHTML=`<p class="qzfb"><b class="${ok?'ok':'ko'}">${esc(ok?T.qzOk:T.qzKo)}</b> ${esc(pick(q.x))} <a href="#${q.tab}">${esc(T.qzSee)}</a></p><p><button type="button" class="qzbtn" id="qz-next">${esc(lastQ?T.qzEnd:T.qzNext)}</button></p>`;
     $('qz-next').onclick=()=>lastQ?end():ask(cur+1);$('qz-next').focus()};
-  const end=async()=>{const s=score(ans);const first=!mine;if(first){mine={a:ans.slice(),s};store.set('mdd-quiz',mine)}
+  const end=async()=>{const s=score(ans);const first=!mine;try{window.mddTrack&&mddTrack('quiz_completed',{score:s,first_attempt:first,answers:ans.join('')})}catch(e){}if(first){mine={a:ans.slice(),s};store.set('mdd-quiz',mine)}
     qz.innerHTML=`<section class="band"><div class="wrap qzwrap"><p class="mlab">${esc(T.navQuiz)}</p><b class="mebig qzscore">${esc(T.qzScore(s,NQ))}</b><p class="lede">${esc(s>4?T.qzBeat:s===4?T.qzEq:T.qzLose)}</p><p class="qznote" id="qz-save"></p><p class="qzend"><a class="qzbtn" href="#quizstats">${esc(T.qzToStats)}</a><button type="button" class="qzbtn ghost" id="qz-again">${esc(T.qzAgain)}</button></p></div></section>`;
     $('qz-again').onclick=intro;window.scrollTo(0,0);renderStats();
     if(first){const ok=await saveResult(mine.a);const el=$('qz-save');if(el)el.textContent=ok?T.qzSaved:(dbState==='off'&&HOSTED?T.qzNotSaved:'')}
@@ -2213,7 +2219,7 @@ const nm=id=>{const fr=(CO2&&CO2.n[id])||(window.COUNTRY_NAMES&&window.COUNTRY_N
 let sel=store.get('mdd-pays',null);
 if(!sel){let reg='';try{reg=(new Intl.Locale(navigator.language).maximize().region)||''}catch(e){}sel=({CH:'756',FR:'250',DE:'276',IT:'380',US:'840',GB:'826',BE:'056',CA:'124',AT:'040',ES:'724'})[reg]||'756'}
 const listeners=[];
-const setSel=id=>{if(!P||!P.c[id])return;sel=id;store.set('mdd-pays',id);listeners.forEach(f=>{try{f()}catch(e){console.error(e)}})};
+const setSel=id=>{if(!P||!P.c[id])return;try{window.mddTrack&&mddTrack('country_selected',{country:id,tab:location.hash.slice(1)})}catch(e){}sel=id;store.set('mdd-pays',id);listeners.forEach(f=>{try{f()}catch(e){console.error(e)}})};
 const last=a=>{for(let i=a.length-1;i>=0;i--)if(a[i]!=null)return a[i];return null};
 
 /* ---------- map helper ---------- */
